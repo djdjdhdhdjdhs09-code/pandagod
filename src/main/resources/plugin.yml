@@ -1,0 +1,25 @@
+name: PANDA.god
+main: rw.pandagod.PandaGod
+version: '1.0'
+api-version: '1.21'
+author: PANDA_DP
+description: Neutralizes reach/hitbox/damage hacks and protects items without banning anyone.
+commands:
+  pandagod:
+    description: PANDA.god admin command
+    usage: /<command> <reload|status|toggle|alerts>
+    aliases: [pgod]
+    permission: pandagod.admin
+permissions:
+  pandagod.admin:
+    description: Use /pandagod
+    default: op
+  pandagod.alert:
+    description: Receive staff alerts
+    default: op
+  pandagod.bypass:
+    description: Skip combat and damage checks
+    default: false
+  pandagod.bypass.drop:
+    description: Allow dropping items
+    default: false
