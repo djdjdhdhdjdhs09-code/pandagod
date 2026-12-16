@@ -1,0 +1,61 @@
+# ============================================================
+#  PANDA.god  -  never bans, only blocks / clamps / protects
+# ============================================================
+
+modules:
+  combat: true     # reach + hitbox checks
+  damage: true     # damage clamp
+  items: true      # anti-drop / anti-lose
+
+# Worlds where PANDA.god works. Empty list = all worlds.
+worlds: []
+
+combat:
+  reach:
+    survival: 3.0          # vanilla survival attack reach
+    creative: 5.0          # vanilla creative attack reach
+    tolerance: 0.45        # extra blocks allowed on top of vanilla
+  hitbox:
+    expand: 0.30           # extra hitbox size allowed (blocks, each side)
+  lag-compensation:
+    enabled: true
+    ping-factor: 1.0       # 0 = off, 1 = normal, higher = more forgiving
+    max-ping: 400          # ping above this is treated as this value
+    max-compensation: 2.0  # never forgive more than this many blocks
+
+damage:
+  victims: PLAYERS         # PLAYERS or ALL
+  default-cap: 100.0       # max damage per hit for any cause not listed below
+  caps:
+    PLAYER_ATTACK: 60.0    # melee / projectile hits made by a player
+    # Any Bukkit DamageCause name can be added, example:
+    # PROJECTILE: 40.0
+    # ENTITY_EXPLOSION: 80.0
+
+items:
+  block-drop: true               # cancel the drop key (Q) and dropping from inventory
+  allow-drop-materials: []       # example: [PAPER, STICK]
+  block-creative-drop: true      # creative players cannot throw items out
+  keep-inventory-on-death: true  # items stay with the player on death
+  keep-level-on-death: true
+  clear-death-drops: true
+
+alerts:
+  enabled: true
+  console: true            # also print alerts to the console
+  debug: false             # print every blocked action (no cooldown)
+  cooldown-seconds: 3      # per player, so staff chat is not spammed
+
+messages:
+  prefix: "<dark_gray>[<green>PANDA.god<dark_gray>] <gray>"
+  alert: "<prefix><yellow><player> <gray>- <red><type> <dark_gray>(<white><detail><dark_gray>)"
+  drop-blocked: "<red>You can't drop items here."
+  no-permission: "<red>You don't have permission."
+  reloaded: "<prefix><green>Config reloaded."
+  toggled: "<prefix><white><name> <gray>is now <state>"
+  alerts-on: "<prefix><green>You will receive alerts."
+  alerts-off: "<prefix><red>You will not receive alerts."
+  unknown: "<prefix><red>Use: <white>/pandagod <reload|status|toggle|alerts>"
+  toggle-usage: "<prefix><red>Use: <white>/pandagod toggle <combat|damage|items|alerts|console|debug>"
+  status-header: "<prefix><green>Status"
+  status-line: "<prefix><white><name><gray>: <value>"
