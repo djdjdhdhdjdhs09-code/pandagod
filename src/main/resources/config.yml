@@ -1,61 +1,125 @@
-# ============================================================
-#  PANDA.god  -  never bans, only blocks / clamps / protects
-# ============================================================
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                                                                  ║
+# ║                   ᴘᴀɴᴅᴀ.ɢᴏᴅ  ·  ᴄᴏɴꜰɪɢᴜʀᴀᴛɪᴏɴ                    ║
+# ║         Never bans  ·  Blocks cheats  ·  Protects items          ║
+# ║                                                                  ║
+# ╠══════════════════════════════════════════════════════════════════╣
+# ║  Commands   /pandagod reload | status | toggle <name> | alerts   ║
+# ║  Alias      /pgod                                                ║
+# ║  Messages   MiniMessage format  (<green>, <#20FF00>, <bold> ...) ║
+# ╚══════════════════════════════════════════════════════════════════╝
 
+
+# ┌──────────────────────────────────────────────────────────────────┐
+# │  ✦  MODULES                                                      │
+# │  Turn each protection on or off. Also changeable in-game with    │
+# │  /pandagod toggle <combat|damage|items>                          │
+# └──────────────────────────────────────────────────────────────────┘
 modules:
-  combat: true     # reach + hitbox checks
-  damage: true     # damage clamp
-  items: true      # anti-drop / anti-lose
+  combat: true     # reach + hitbox checks (blocks the hit, never bans)
+  damage: true     # damage cap (clamps huge damage, never bans)
+  items: true      # anti-drop, keep items on death, anti-dupe
 
-# Worlds where PANDA.god works. Empty list = all worlds.
+# Worlds where PANDA.god works.
+# Empty list = every world.   Example: [economy, pvp]
 worlds: []
 
+
+# ┌──────────────────────────────────────────────────────────────────┐
+# │  ⚔  COMBAT GUARD  -  reach & hitbox                              │
+# └──────────────────────────────────────────────────────────────────┘
 combat:
+
+  # Distance from the attacker's eyes to the closest point of the
+  # victim's hitbox. Anything above (vanilla + tolerance + lag) is blocked.
   reach:
-    survival: 3.0          # vanilla survival attack reach
-    creative: 5.0          # vanilla creative attack reach
-    tolerance: 0.45        # extra blocks allowed on top of vanilla
+    survival: 3.0          # vanilla survival reach
+    creative: 5.0          # vanilla creative reach
+    tolerance: 0.45        # extra blocks allowed (raise it if legit players get blocked)
+
+  # The attacker must be looking at the victim's hitbox.
   hitbox:
-    expand: 0.30           # extra hitbox size allowed (blocks, each side)
+    expand: 0.30           # extra hitbox size allowed on each side (blocks)
+
+  # Forgives high ping / fast movement so mobile players are not punished.
   lag-compensation:
     enabled: true
-    ping-factor: 1.0       # 0 = off, 1 = normal, higher = more forgiving
-    max-ping: 400          # ping above this is treated as this value
+    ping-factor: 1.0       # 0 = off · 1 = normal · 1.5 = more forgiving
+    max-ping: 400          # ping above this counts as this value
     max-compensation: 2.0  # never forgive more than this many blocks
 
+
+# ┌──────────────────────────────────────────────────────────────────┐
+# │  ❤  DAMAGE GUARD  -  damage cap                                  │
+# │  Too-big hits are reduced to the cap, not banned.                │
+# └──────────────────────────────────────────────────────────────────┘
 damage:
-  victims: PLAYERS         # PLAYERS or ALL
-  default-cap: 100.0       # max damage per hit for any cause not listed below
+  victims: PLAYERS         # PLAYERS = only protect players · ALL = every mob too
+  default-cap: 100.0       # maximum damage per hit for any cause not listed below
+
   caps:
-    PLAYER_ATTACK: 60.0    # melee / projectile hits made by a player
-    # Any Bukkit DamageCause name can be added, example:
+    PLAYER_ATTACK: 60.0    # melee / arrow hits made by a player
+    # Add any Bukkit damage cause to give it its own cap:
     # PROJECTILE: 40.0
     # ENTITY_EXPLOSION: 80.0
+    # FALL: 200.0
 
+
+# ┌──────────────────────────────────────────────────────────────────┐
+# │  🎒  ITEM GUARD  -  items can never be lost                      │
+# └──────────────────────────────────────────────────────────────────┘
 items:
-  block-drop: true               # cancel the drop key (Q) and dropping from inventory
-  allow-drop-materials: []       # example: [PAPER, STICK]
-  block-creative-drop: true      # creative players cannot throw items out
-  keep-inventory-on-death: true  # items stay with the player on death
-  keep-level-on-death: true
-  clear-death-drops: true
 
+  # ── Anti-drop ────────────────────────────────────────────────────
+  block-drop: true                 # no Q key, no dropping from inventory
+  allow-drop-materials: []         # items that may still be dropped, e.g. [PAPER, STICK]
+  block-creative-drop: true        # creative players cannot throw items out either
+
+  # ── Anti-lose (on death) ─────────────────────────────────────────
+  keep-inventory-on-death: true    # items stay with the player
+  keep-level-on-death: true        # XP levels stay too
+  clear-death-drops: true          # nothing falls on the ground
+
+  # ── Anti-dupe (dispenser / explosion tricks) ─────────────────────
+  protect-containers-from-explosions: true   # chest, barrel, dispenser, hopper, shulker... never blow up
+  dispenser:
+    block-all: false               # true = dispensers & droppers can never fire anything
+    blocked-materials: [TNT, TNT_MINECART, END_CRYSTAL, FIRE_CHARGE, RESPAWN_ANCHOR]
+
+
+# ┌──────────────────────────────────────────────────────────────────┐
+# │  🔔  STAFF ALERTS                                                │
+# │  Shown to players with  pandagod.alert  (OP by default).         │
+# │  Each staff member can mute them with  /pandagod alerts          │
+# └──────────────────────────────────────────────────────────────────┘
 alerts:
   enabled: true
   console: true            # also print alerts to the console
-  debug: false             # print every blocked action (no cooldown)
+  debug: false             # log EVERY blocked action (no cooldown) - for testing only
   cooldown-seconds: 3      # per player, so staff chat is not spammed
 
+
+# ┌──────────────────────────────────────────────────────────────────┐
+# │  💬  MESSAGES  (MiniMessage)                                     │
+# │  Placeholders:  <prefix>  <player>  <type>  <detail>             │
+# │                 <name>  <state>  <value>                         │
+# └──────────────────────────────────────────────────────────────────┘
 messages:
-  prefix: "<dark_gray>[<green>PANDA.god<dark_gray>] <gray>"
-  alert: "<prefix><yellow><player> <gray>- <red><type> <dark_gray>(<white><detail><dark_gray>)"
-  drop-blocked: "<red>You can't drop items here."
-  no-permission: "<red>You don't have permission."
-  reloaded: "<prefix><green>Config reloaded."
+  prefix: "<dark_gray>[<gradient:#20FF00:#00C8FF><bold>PANDA.god</bold></gradient><dark_gray>] <gray>"
+
+  # Staff alert
+  alert: "<prefix><yellow><player> <dark_gray>» <red><type> <dark_gray>(<white><detail><dark_gray>)"
+
+  # Player messages
+  drop-blocked: "<red>✖ <gray>You can't drop items here."
+  no-permission: "<red>✖ You don't have permission."
+
+  # Commands
+  reloaded: "<prefix><green>✔ Config reloaded."
   toggled: "<prefix><white><name> <gray>is now <state>"
-  alerts-on: "<prefix><green>You will receive alerts."
-  alerts-off: "<prefix><red>You will not receive alerts."
+  alerts-on: "<prefix><green>✔ You will receive alerts."
+  alerts-off: "<prefix><red>✖ You will not receive alerts."
   unknown: "<prefix><red>Use: <white>/pandagod <reload|status|toggle|alerts>"
   toggle-usage: "<prefix><red>Use: <white>/pandagod toggle <combat|damage|items|alerts|console|debug>"
-  status-header: "<prefix><green>Status"
+  status-header: "<prefix><green>✦ Status"
   status-line: "<prefix><white><name><gray>: <value>"
